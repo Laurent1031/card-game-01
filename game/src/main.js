@@ -86,9 +86,13 @@ function toggleMute() {
   render();
 }
 
+const LOG_LIMIT = 60; // keep a longer tail so late-game chains stay reviewable
+
 function log(line) {
   state.log.push(line);
-  if (state.log.length > 40) state.log.splice(0, state.log.length - 40);
+  if (state.log.length > LOG_LIMIT) {
+    state.log.splice(0, state.log.length - LOG_LIMIT);
+  }
 }
 
 // v1.1: every turn opens with a separator line the renderer styles apart.
@@ -194,7 +198,8 @@ function foeTurn() {
       finishDuel();
       return;
     }
-    later(playNext, 850);
+    // Gentle games breathe between Vesper's cards; duelist pace is brisker.
+    later(playNext, difficulty === "gentle" ? 1050 : 780);
   };
   later(playNext, 550);
 }
